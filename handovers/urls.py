@@ -15,4 +15,6 @@ urlpatterns = [
     path('<int:pk>/edit/', views.handover_update, name='update'),
 
     path('<int:pk>/delete/', views.handover_delete, name='delete'),
+
+    path('<int:pk>/progress/', views.handover_progress_update, name='progress_update'),
 ]

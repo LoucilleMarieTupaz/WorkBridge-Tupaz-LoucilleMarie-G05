@@ -81,3 +81,20 @@ class HandoverEntryForm(forms.ModelForm):
             )
 
         return cleaned_data
+
+class HandoverProgressForm(forms.ModelForm):
+
+    class Meta:
+        model = HandoverEntry
+
+        fields = [
+            'progress',
+            'pending_work',
+        ]
+
+        widgets = {
+            'pending_work': forms.Textarea(attrs={
+                'rows': 4,
+                'placeholder': 'Describe the remaining work'
+            }),
+        }
