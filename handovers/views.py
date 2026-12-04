@@ -43,8 +43,6 @@ def can_update_progress(user, entry):
 @login_required
 def handover_list(request):
 
-    search_query = request.GET.get('q', '').strip()
-
     entries = HandoverEntry.objects.select_related(
         'created_by',
         'assigned_to'
@@ -56,14 +54,73 @@ def handover_list(request):
             | Q(assigned_to=request.user)
         )
 
-    if search_query:
+    return render(
+        request,
+        'handovers/handover_list.html',
+        {
+            'entries': entries,
+            'is_manager_or_admin': can_manage_all(request.user),
+            'page_title': 'Handover Records',
+            'page_description':
+                'Manage and review project handover information.',
+            'is_assigned_list': False,
+            'show_create_button': (
+                request.user.role in (
+                    User.Role.MEMBER,
+                    User.Role.PROJECT_MANAGER
+                )
+            ),
+        }
+    )
+
+
+@login_required
+def assigned_handover_list(request):
+
+    if request.user.role != User.Role.MEMBER:
+        return HttpResponseForbidden(
+            'You are not allowed to access this page.'
+        )
+
+    entries = HandoverEntry.objects.filter(
+        assigned_to=request.user
+    ).exclude(
+        progress=HandoverEntry.Progress.COMPLETED
+    ).select_related(
+        'created_by',
+        'assigned_to'
+    )
+
+    return render(
+        request,
+        'handovers/handover_list.html',
+        {
+            'entries': entries,
+            'page_title': 'Handover Information',
+            'page_description':
+                'Review your active assigned handovers, instructions, and pending responsibilities.',
+            'is_manager_or_admin': False,
+            'is_assigned_list': True,
+            'is_history': False,
+            'show_create_button': False,
+        }
+    )
+
+
+@login_required
+def handover_history(request):
+
+    entries = HandoverEntry.objects.filter(
+        progress=HandoverEntry.Progress.COMPLETED
+    ).select_related(
+        'created_by',
+        'assigned_to'
+    )
+
+    if not can_manage_all(request.user):
         entries = entries.filter(
-            Q(title__icontains=search_query)
-            | Q(task_description__icontains=search_query)
-            | Q(instructions__icontains=search_query)
-            | Q(pending_work__icontains=search_query)
-            | Q(created_by__username__icontains=search_query)
-            | Q(assigned_to__username__icontains=search_query)
+            Q(created_by=request.user)
+            | Q(assigned_to=request.user)
         )
 
     return render(
@@ -71,8 +128,13 @@ def handover_list(request):
         'handovers/handover_list.html',
         {
             'entries': entries,
+            'page_title': 'Handover History',
+            'page_description':
+                'Review completed handovers and previously transferred responsibilities.',
             'is_manager_or_admin': can_manage_all(request.user),
-            'search_query': search_query,
+            'is_assigned_list': False,
+            'is_history': True,
+            'show_create_button': False,
         }
     )
 

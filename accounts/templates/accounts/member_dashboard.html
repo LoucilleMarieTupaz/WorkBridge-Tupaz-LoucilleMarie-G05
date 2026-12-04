@@ -66,6 +66,7 @@
         }
 
         .main-content {
+            width: 100%;
             max-width: 1150px;
             margin: 40px auto;
             padding: 0 25px;
@@ -120,17 +121,51 @@
 
         .work-grid {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 20px;
+            width: 100%;
+        }
+
+        .work-grid > * {
+            min-width: 0;
         }
 
         .work-card {
+            width: 100%;
+            min-width: 0;
+            height: 100%;
             background: #FFFFFF;
             padding: 25px;
             border-radius: 10px;
             border: 1px solid #E2E8F0;
             border-left: 4px solid #078F98;
             box-shadow: 0 3px 12px rgba(11, 45, 79, 0.04);
+        }
+
+        .work-card-link {
+            display: block;
+            width: 100%;
+            min-width: 0;
+            height: 100%;
+            text-decoration: none;
+            color: inherit;
+            border-radius: 10px;
+        }
+
+        .work-card-link .work-card {
+            height: 100%;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            cursor: pointer;
+        }
+
+        .work-card-link:hover .work-card {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 18px rgba(11, 45, 79, 0.10);
+        }
+
+        .work-card-link:focus-visible {
+            outline: 3px solid #078F98;
+            outline-offset: 4px;
         }
 
         .work-card h3 {
@@ -143,6 +178,7 @@
             color: #64748B;
             font-size: 14px;
             line-height: 1.6;
+            overflow-wrap: anywhere;
         }
 
         .card-number {
@@ -153,6 +189,22 @@
             display: block;
         }
 
+        .card-action {
+            display: inline-block;
+            margin-top: 15px;
+            color: #078F98;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .coming-soon {
+            display: inline-block;
+            margin-top: 15px;
+            color: #94A3B8;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
         .footer {
             text-align: center;
             padding: 25px;
@@ -161,12 +213,13 @@
         }
 
         @media (max-width: 600px) {
+
             .navbar {
                 padding: 15px 20px;
             }
 
             .logo {
-                width: 115px;
+                width: 80px;
             }
 
             .nav-actions {
@@ -197,6 +250,11 @@
 
             .work-grid {
                 grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .work-card {
+                padding: 22px;
             }
         }
     </style>
@@ -220,6 +278,7 @@
 
             <form method="POST" action="{% url 'accounts:logout' %}">
                 {% csrf_token %}
+
                 <button type="submit" class="logout-button">
                     Logout
                 </button>
@@ -232,6 +291,7 @@
     <main class="main-content">
 
         <section class="welcome-section">
+
             <h1>
                 Welcome, {{ request.user.first_name|default:request.user.username }}!
             </h1>
@@ -241,59 +301,119 @@
                 with your team's project information.
             </p>
 
-            <span class="role-badge">PROJECT MEMBER</span>
+            <span class="role-badge">
+                PROJECT MEMBER
+            </span>
+
         </section>
 
         <section>
 
             <div class="section-heading">
+
                 <h2>My Work</h2>
-                <p>Access your project information and handover records.</p>
+
+                <p>
+                    Access your project information and handover records.
+                </p>
+
             </div>
+
 
             <div class="work-grid">
 
                 <div class="work-card">
-                    <span class="card-number">01 / TASKS</span>
+
+                    <span class="card-number">
+                        01 / TASKS
+                    </span>
+
                     <h3>Assigned Tasks</h3>
+
                     <p>
                         Review the tasks and responsibilities assigned
                         to you within the project.
                     </p>
+
+                    <span class="coming-soon">
+                        Task Assignment feature planned
+                    </span>
+
                 </div>
 
                 <div class="work-card">
-                    <span class="card-number">02 / UPDATES</span>
+
+                    <span class="card-number">
+                        02 / UPDATES
+                    </span>
+
                     <h3>Project Updates</h3>
+
                     <p>
                         Stay informed about important project changes,
                         announcements, and progress updates.
                     </p>
+
+                    <span class="coming-soon">
+                        Project Updates feature planned
+                    </span>
+
                 </div>
 
-                <div class="work-card">
-                    <span class="card-number">03 / HANDOVER</span>
-                    <h3>Handover Information</h3>
-                    <p>
-                        Review instructions, task progress, and pending
-                        responsibilities transferred to you.
-                    </p>
-                </div>
 
-                <div class="work-card">
-                    <span class="card-number">04 / RECORDS</span>
-                    <h3>Handover History</h3>
-                    <p>
-                        Review previous handover records to understand
-                        project activities and completed transitions.
-                    </p>
-                    <p style="margin-top: 15px;">
-                        <a href="{% url 'handovers:list' %}"
-                        style="color: #078F98; font-weight: bold; text-decoration: none;">
-                            View Handover Records
-                        </a>
-                    </p>
-                </div>
+                <!-- CARD 03: HANDOVER INFORMATION -->
+                <a
+                    href="{% url 'handovers:assigned' %}"
+                    class="work-card-link"
+                >
+
+                    <div class="work-card">
+
+                        <span class="card-number">
+                            03 / HANDOVER
+                        </span>
+
+                        <h3>Handover Information</h3>
+
+                        <p>
+                            Review instructions, task progress, and pending
+                            responsibilities transferred to you.
+                        </p>
+
+                        <span class="card-action">
+                            View Assigned Handovers &rarr;
+                        </span>
+
+                    </div>
+
+                </a>
+
+                <a
+                    href="{% url 'handovers:list' %}"
+                    class="work-card-link"
+                >
+
+                    <div class="work-card">
+
+                        <span class="card-number">
+                            04 / RECORDS
+                        </span>
+
+                        <h3>Handover History</h3>
+
+                        <p>
+                            Review previous handover records to understand
+                            project activities and completed transitions.
+                        </p>
+
+                        <span class="card-action">
+                            View Handover Records &rarr;
+                        </span>
+
+                    </div>
+
+                </a>
+
 
             </div>
 

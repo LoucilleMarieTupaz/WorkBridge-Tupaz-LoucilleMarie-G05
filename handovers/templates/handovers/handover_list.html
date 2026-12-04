@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WorkBridge - Handover Records</title>
+    <title>WorkBridge - {{ page_title|default:"Handover Records" }}</title>
 
     <style>
         * {
@@ -120,6 +120,55 @@
             color: #245B83;
         }
 
+        .search-form {
+            margin: 20px 0 25px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-form input {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px;
+            border: 1px solid #CBD5E1;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .search-form input:focus {
+            border-color: #078F98;
+        }
+
+        .search-button {
+            padding: 12px 20px;
+            background: #0B2D4F;
+            color: #FFFFFF;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .search-button:hover {
+            background: #078F98;
+        }
+
+        .clear-button {
+            display: inline-flex;
+            align-items: center;
+            padding: 12px;
+            color: #B42318;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .clear-button:hover {
+            text-decoration: underline;
+        }
+
         .record-card {
             background: #FFFFFF;
             padding: 25px;
@@ -134,11 +183,12 @@
             color: #0B2D4F;
             font-size: 19px;
             margin-bottom: 15px;
+            overflow-wrap: anywhere;
         }
 
         .record-info {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 12px;
             margin-bottom: 15px;
         }
@@ -147,6 +197,7 @@
             font-size: 14px;
             line-height: 1.6;
             color: #64748B;
+            overflow-wrap: anywhere;
         }
 
         .record-info strong {
@@ -212,6 +263,7 @@
         .empty-state p {
             color: #64748B;
             font-size: 14px;
+            line-height: 1.6;
         }
 
         .footer {
@@ -222,12 +274,21 @@
         }
 
         @media (max-width: 600px) {
+
             .navbar {
                 padding: 15px 20px;
             }
 
             .logo {
-                width: 115px;
+                width: 80px;
+            }
+
+            .nav-links {
+                gap: 12px;
+            }
+
+            .nav-links a {
+                font-size: 12px;
             }
 
             .main-content {
@@ -246,13 +307,26 @@
             .record-card {
                 padding: 20px;
             }
+
+            .search-form {
+                flex-direction: column;
+            }
+
+            .search-form input,
+            .search-button {
+                width: 100%;
+            }
+
+            .search-form .clear-button {
+                justify-content: center;
+            }
         }
     </style>
 </head>
 
 <body>
-
     <header class="navbar">
+
         <img
             src="{% static 'images/workbridge-logo.png' %}"
             alt="WorkBridge Logo"
@@ -260,90 +334,154 @@
         >
 
         <div class="nav-links">
-            <a href="{% url 'accounts:dashboard' %}">Dashboard</a>
-            <a href="{% url 'accounts:profile' %}">My Profile</a>
+
+            <a href="{% url 'accounts:dashboard' %}">
+                Dashboard
+            </a>
+
+            <a href="{% url 'accounts:profile' %}">
+                My Profile
+            </a>
+
         </div>
+
     </header>
 
     <main class="main-content">
 
         <div class="page-header">
+
             <div>
-                <h1>Handover Records</h1>
-                <p>Manage and review project handover information.</p>
+
+                <h1>
+                    {{ page_title|default:"Handover Records" }}
+                </h1>
+
+                <p>
+                    {{ page_description|default:"Manage and review project handover information." }}
+                </p>
+
             </div>
 
-            {% if user.role == 'MEMBER' or user.role == 'PROJECT_MANAGER' %}
-                <a href="{% url 'handovers:create' %}" class="primary-button">
+            {% if show_create_button %}
+
+                <a href="{% url 'handovers:create' %}"
+                   class="primary-button">
                     + Create Handover Record
                 </a>
             {% endif %}
         </div>
 
         {% if messages %}
+
             {% for message in messages %}
+
                 <div class="message {{ message.tags }}">
                     {{ message }}
                 </div>
+
             {% endfor %}
+
         {% endif %}
-                 
-<form method="GET" style="margin: 20px 0; display: flex; gap: 10px; flex-wrap: wrap;">
 
-    <input
-        type="search"
-        name="q"
-        value="{{ search_query }}"
-        placeholder="Search handover title, description, or member..."
-        style="flex: 1; min-width: 200px; padding: 12px; border: 1px solid #CBD5E1; border-radius: 6px;"
-    >
+        <form method="GET" class="search-form">
 
-    <button
-        type="submit"
-        style="padding: 12px 20px; background: #0B2D4F; color: white; border: none; border-radius: 6px; cursor: pointer;"
-    >
-        Search
-    </button>
+            <input
+                type="search"
+                name="q"
+                value="{{ search_query|default:'' }}"
+                placeholder="Search handover title, description, or member..."
+            >
 
-    {% if search_query %}
-        <a
-            href="{% url 'handovers:list' %}"
-            style="padding: 12px; color: #B42318; text-decoration: none;"
-        >
-            Clear
-        </a>
-    {% endif %}
+            <button type="submit" class="search-button">
+                Search
+            </button>
 
-</form>
+            {% if search_query %}
+
+                {% if is_assigned_list %}
+
+                    <a href="{% url 'handovers:assigned' %}"
+                       class="clear-button">
+                        Clear
+                    </a>
+
+                {% elif is_history %}
+
+                    <a href="{% url 'handovers:history' %}"
+                       class="clear-button">
+                        Clear
+                    </a>
+
+                {% else %}
+
+                    <a href="{% url 'handovers:list' %}"
+                       class="clear-button">
+                        Clear
+                    </a>
+
+                {% endif %}
+
+            {% endif %}
+
+        </form>
 
         {% for entry in entries %}
 
             <article class="record-card">
 
-                <h2>{{ entry.title }}</h2>
+                <h2>
+                    {{ entry.title }}
+                </h2>
 
                 <div class="record-info">
+
                     <p>
-                        <strong>Progress:</strong><br>
+
+                        <strong>Progress:</strong>
+
+                        <br>
+
                         <span class="progress">
                             {{ entry.get_progress_display }}
                         </span>
+
                     </p>
 
+
                     <p>
-                        <strong>Created by:</strong><br>
+
+                        <strong>Created by:</strong>
+
+                        <br>
+
                         {{ entry.created_by.username }}
+
                     </p>
 
+
                     <p>
-                        <strong>Assigned to:</strong><br>
+
+                        <strong>Assigned to:</strong>
+
+                        <br>
+
                         {% if entry.assigned_to %}
+
                             {{ entry.assigned_to.username }}
+
                         {% else %}
+
                             Not assigned
+
                         {% endif %}
+
                     </p>
+
                 </div>
+
+
+                <!-- TASK DESCRIPTION -->
 
                 <p class="description">
                     {{ entry.task_description|truncatewords:30 }}
@@ -355,34 +493,77 @@
                         View Details
                     </a>
 
-                    {% if is_manager_or_admin or entry.created_by_id == user.id %}
 
-                        <a href="{% url 'handovers:update' entry.pk %}">
-                            Edit
-                        </a>
+                    {% if not is_history %}
 
-                        <a href="{% url 'handovers:delete' entry.pk %}"
-                           class="delete-link">
-                            Delete
-                        </a>
+                        {% if is_manager_or_admin or entry.created_by_id == user.id %}
+
+                            <a href="{% url 'handovers:update' entry.pk %}">
+                                Edit
+                            </a>
+
+                            <a href="{% url 'handovers:delete' entry.pk %}"
+                               class="delete-link">
+                                Delete
+                            </a>
+
+                        {% endif %}
 
                     {% endif %}
+
 
                 </div>
 
             </article>
 
+
         {% empty %}
 
             <div class="empty-state">
+
+
                 {% if search_query %}
+
                     <h2>No Matching Records Found</h2>
-                    <p>Try another search keyword.</p>
+
+                    <p>
+                        No handover records matched your search.
+                        Try using another keyword.
+                    </p>
+
+
+                {% elif is_assigned_list %}
+
+                    <h2>No Active Handovers Yet</h2>
+
+                    <p>
+                        You currently have no active handover
+                        responsibilities assigned to your account.
+                    </p>
+
+
+                {% elif is_history %}
+
+                    <h2>No Completed Handover History</h2>
+
+                    <p>
+                        Your completed handover records will
+                        appear here once responsibilities are completed.
+                    </p>
+
+
                 {% else %}
+
                     <h2>No Handover Records Yet</h2>
-                    <p>There are currently no handover records available for your account.</p>
+
+                    <p>
+                        There are currently no handover records available
+                        for your account.
+                    </p>
+
                 {% endif %}
             </div>
+
 
         {% endfor %}
 
@@ -391,6 +572,7 @@
     <footer class="footer">
         WorkBridge &copy; 2026. All rights reserved.
     </footer>
+
 
 </body>
 </html>
