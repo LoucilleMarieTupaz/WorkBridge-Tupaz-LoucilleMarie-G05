@@ -1,3 +1,4 @@
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -7,8 +8,7 @@ from django.http import HttpResponseForbidden
 from accounts.models import User
 
 from .models import HandoverEntry
-from .forms import HandoverEntryForm
-
+from .forms import HandoverEntryForm, HandoverProgressForm
 
 def can_manage_all(user):
     return user.role in (
@@ -34,6 +34,12 @@ def can_edit_entry(user, entry):
     return entry.created_by_id == user.pk
 
 
+def can_update_progress(user, entry):
+    return (
+        user.role == User.Role.MEMBER
+        and entry.assigned_to_id == user.pk
+    )
+
 @login_required
 def handover_list(request):
 
@@ -57,7 +63,6 @@ def handover_list(request):
         }
     )
 
-
 @login_required
 def handover_create(request):
 
@@ -70,12 +75,14 @@ def handover_create(request):
         )
 
     if request.method == 'POST':
+
         form = HandoverEntryForm(
             request.POST,
             user=request.user
         )
 
         if form.is_valid():
+
             entry = form.save(commit=False)
             entry.created_by = request.user
             entry.save()
@@ -91,7 +98,10 @@ def handover_create(request):
             )
 
     else:
-        form = HandoverEntryForm(user=request.user)
+
+        form = HandoverEntryForm(
+            user=request.user
+        )
 
     return render(
         request,
@@ -101,7 +111,6 @@ def handover_create(request):
             'page_title': 'Create Handover Record',
         }
     )
-
 
 @login_required
 def handover_detail(request, pk):
@@ -124,15 +133,74 @@ def handover_detail(request, pk):
         'handovers/handover_detail.html',
         {
             'entry': entry,
-            'can_edit': can_edit_entry(request.user, entry),
+            'can_edit': can_edit_entry(
+                request.user,
+                entry
+            ),
+            'can_update_progress': can_update_progress(
+                request.user,
+                entry
+            ),
         }
     )
 
+@login_required
+def handover_progress_update(request, pk):
+
+    entry = get_object_or_404(
+        HandoverEntry,
+        pk=pk
+    )
+
+    # Only the assigned member can update progress.
+    if not can_update_progress(request.user, entry):
+        return HttpResponseForbidden(
+            'You are not allowed to update this handover progress.'
+        )
+
+    if request.method == 'POST':
+
+        form = HandoverProgressForm(
+            request.POST,
+            instance=entry
+        )
+
+        if form.is_valid():
+
+            form.save()
+
+            messages.success(
+                request,
+                'Handover progress updated successfully!'
+            )
+
+            return redirect(
+                'handovers:detail',
+                pk=entry.pk
+            )
+
+    else:
+
+        form = HandoverProgressForm(
+            instance=entry
+        )
+
+    return render(
+        request,
+        'handovers/handover_progress_form.html',
+        {
+            'form': form,
+            'entry': entry,
+        }
+    )
 
 @login_required
 def handover_update(request, pk):
 
-    entry = get_object_or_404(HandoverEntry, pk=pk)
+    entry = get_object_or_404(
+        HandoverEntry,
+        pk=pk
+    )
 
     if not can_edit_entry(request.user, entry):
         return HttpResponseForbidden(
@@ -140,6 +208,7 @@ def handover_update(request, pk):
         )
 
     if request.method == 'POST':
+
         form = HandoverEntryForm(
             request.POST,
             instance=entry,
@@ -147,6 +216,7 @@ def handover_update(request, pk):
         )
 
         if form.is_valid():
+
             form.save()
 
             messages.success(
@@ -160,6 +230,7 @@ def handover_update(request, pk):
             )
 
     else:
+
         form = HandoverEntryForm(
             instance=entry,
             user=request.user
@@ -174,11 +245,13 @@ def handover_update(request, pk):
         }
     )
 
-
 @login_required
 def handover_delete(request, pk):
 
-    entry = get_object_or_404(HandoverEntry, pk=pk)
+    entry = get_object_or_404(
+        HandoverEntry,
+        pk=pk
+    )
 
     if not can_edit_entry(request.user, entry):
         return HttpResponseForbidden(
@@ -186,6 +259,7 @@ def handover_delete(request, pk):
         )
 
     if request.method == 'POST':
+
         entry.delete()
 
         messages.success(
@@ -193,10 +267,14 @@ def handover_delete(request, pk):
             'Handover record deleted successfully!'
         )
 
-        return redirect('handovers:list')
+        return redirect(
+            'handovers:list'
+        )
 
     return render(
         request,
         'handovers/handover_confirm_delete.html',
-        {'entry': entry}
+        {
+            'entry': entry,
+        }
     )
