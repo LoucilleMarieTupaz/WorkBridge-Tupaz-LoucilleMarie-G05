@@ -1,0 +1,108 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Handover Progress | WorkBridge</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            background: #F4F7FA;
+            color: #334155;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 40px auto;
+            padding: 30px;
+            background: white;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+        }
+
+        h1 {
+            color: #0B2D4F;
+        }
+
+        .subtitle {
+            color: #64748B;
+            line-height: 1.6;
+        }
+
+        label {
+            display: block;
+            margin: 15px 0 7px;
+            font-weight: bold;
+            color: #0B2D4F;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #CBD5E1;
+            border-radius: 6px;
+        }
+
+        button, .cancel {
+            display: inline-block;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        button {
+            background: #0B2D4F;
+            color: white;
+        }
+
+        .cancel {
+            background: #E2E8F0;
+            color: #0B2D4F;
+        }
+
+        .errorlist {
+            color: #B42318;
+        }
+    </style>
+</head>
+
+<body>
+    <main class="container">
+
+        <h1>Update Handover Progress</h1>
+
+        <p class="subtitle">
+            Update your progress and remaining responsibilities for:
+            <strong>{{ entry.title }}</strong>
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit">
+                Save Progress
+            </button>
+
+            <a href="{% url 'handovers:detail' entry.pk %}"
+               class="cancel">
+                Cancel
+            </a>
+        </form>
+
+    </main>
+</body>
+</html>

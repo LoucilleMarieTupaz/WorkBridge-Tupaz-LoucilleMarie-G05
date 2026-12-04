@@ -1,8 +1,10 @@
 from django.shortcuts import render, redirect
+from django.http import HttpResponseForbidden
 from django.contrib import messages
-from .forms import RegistrationForm, ProfileUpdateForm
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
+
+from .forms import RegistrationForm, ProfileUpdateForm
 
 
 def register_view(request):
@@ -35,6 +37,7 @@ def register_view(request):
 def login_view(request):
     if request.user.is_authenticated:
         return redirect('accounts:dashboard')
+
     if request.method == 'POST':
         username = request.POST.get('username', '').strip()
         password = request.POST.get('password', '')
@@ -68,61 +71,69 @@ def login_view(request):
 def logout_view(request):
     if request.method == 'POST':
         logout(request)
+
         messages.success(
             request,
             'You have successfully logged out.'
         )
+
         return redirect('accounts:login')
 
     return redirect('accounts:login')
 
+
 @login_required
 def dashboard_view(request):
+    role = request.user.role
 
-    user = request.user
+    role_dashboards = {
+        'ADMIN': 'accounts:admin_dashboard',
+        'PROJECT_MANAGER': 'accounts:manager_dashboard',
+        'MEMBER': 'accounts:member_dashboard',
+    }
 
-    if user.role == 'ADMIN':
-        return redirect('accounts:admin_dashboard')
+    dashboard_url = role_dashboards.get(role)
 
-    elif user.role == 'PROJECT_MANAGER':
-        return redirect('accounts:manager_dashboard')
+    if dashboard_url:
+        return redirect(dashboard_url)
 
-    else:
-        return redirect('accounts:member_dashboard')
+    return HttpResponseForbidden(
+        "Your account does not have a valid role."
+    )
 
 
 @login_required
 def admin_dashboard(request):
-
     if request.user.role != 'ADMIN':
-        messages.error(request, 'You are not authorized to access this page.')
-        return redirect('accounts:dashboard')
+        return HttpResponseForbidden(
+            "You are not authorized to access this page."
+        )
 
     return render(request, 'accounts/admin_dashboard.html')
 
 
 @login_required
 def manager_dashboard(request):
-
     if request.user.role != 'PROJECT_MANAGER':
-        messages.error(request, 'You are not authorized to access this page.')
-        return redirect('accounts:dashboard')
+        return HttpResponseForbidden(
+            "You are not authorized to access this page."
+        )
 
     return render(request, 'accounts/manager_dashboard.html')
 
 
 @login_required
 def member_dashboard(request):
-
     if request.user.role != 'MEMBER':
-        messages.error(request, 'You are not authorized to access this page.')
-        return redirect('accounts:dashboard')
+        return HttpResponseForbidden(
+            "You are not authorized to access this page."
+        )
 
     return render(request, 'accounts/member_dashboard.html')
 
+
 @login_required
 def profile_view(request):
-
     if request.method == 'POST':
         form = ProfileUpdateForm(
             request.POST,
