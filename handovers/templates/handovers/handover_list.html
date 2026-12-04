@@ -287,6 +287,34 @@
                 </div>
             {% endfor %}
         {% endif %}
+                 
+<form method="GET" style="margin: 20px 0; display: flex; gap: 10px; flex-wrap: wrap;">
+
+    <input
+        type="search"
+        name="q"
+        value="{{ search_query }}"
+        placeholder="Search handover title, description, or member..."
+        style="flex: 1; min-width: 200px; padding: 12px; border: 1px solid #CBD5E1; border-radius: 6px;"
+    >
+
+    <button
+        type="submit"
+        style="padding: 12px 20px; background: #0B2D4F; color: white; border: none; border-radius: 6px; cursor: pointer;"
+    >
+        Search
+    </button>
+
+    {% if search_query %}
+        <a
+            href="{% url 'handovers:list' %}"
+            style="padding: 12px; color: #B42318; text-decoration: none;"
+        >
+            Clear
+        </a>
+    {% endif %}
+
+</form>
 
         {% for entry in entries %}
 
@@ -347,11 +375,13 @@
         {% empty %}
 
             <div class="empty-state">
-                <h2>No Handover Records Yet</h2>
-                <p>
-                    There are currently no handover records available
-                    for your account.
-                </p>
+                {% if search_query %}
+                    <h2>No Matching Records Found</h2>
+                    <p>Try another search keyword.</p>
+                {% else %}
+                    <h2>No Handover Records Yet</h2>
+                    <p>There are currently no handover records available for your account.</p>
+                {% endif %}
             </div>
 
         {% endfor %}

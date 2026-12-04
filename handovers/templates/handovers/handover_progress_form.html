@@ -1,11 +1,10 @@
-
-{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Update Handover Progress | WorkBridge</title>
+
+    <title>Update Handover Progress</title>
 
     <style>
         * {
@@ -33,16 +32,10 @@
             color: #0B2D4F;
         }
 
-        .subtitle {
-            color: #64748B;
-            line-height: 1.6;
-        }
-
         label {
             display: block;
             margin: 15px 0 7px;
             font-weight: bold;
-            color: #0B2D4F;
         }
 
         input, select, textarea {
@@ -83,8 +76,8 @@
 
         <h1>Update Handover Progress</h1>
 
-        <p class="subtitle">
-            Update your progress and remaining responsibilities for:
+        <p>
+            Update your progress for:
             <strong>{{ entry.title }}</strong>
         </p>
 

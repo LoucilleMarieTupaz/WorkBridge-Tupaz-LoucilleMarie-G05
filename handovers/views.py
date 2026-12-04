@@ -43,6 +43,8 @@ def can_update_progress(user, entry):
 @login_required
 def handover_list(request):
 
+    search_query = request.GET.get('q', '').strip()
+
     entries = HandoverEntry.objects.select_related(
         'created_by',
         'assigned_to'
@@ -54,12 +56,23 @@ def handover_list(request):
             | Q(assigned_to=request.user)
         )
 
+    if search_query:
+        entries = entries.filter(
+            Q(title__icontains=search_query)
+            | Q(task_description__icontains=search_query)
+            | Q(instructions__icontains=search_query)
+            | Q(pending_work__icontains=search_query)
+            | Q(created_by__username__icontains=search_query)
+            | Q(assigned_to__username__icontains=search_query)
+        )
+
     return render(
         request,
         'handovers/handover_list.html',
         {
             'entries': entries,
             'is_manager_or_admin': can_manage_all(request.user),
+            'search_query': search_query,
         }
     )
 
@@ -133,13 +146,11 @@ def handover_detail(request, pk):
         'handovers/handover_detail.html',
         {
             'entry': entry,
-            'can_edit': can_edit_entry(
-                request.user,
-                entry
-            ),
-            'can_update_progress': can_update_progress(
-                request.user,
-                entry
+            'can_edit': can_edit_entry(request.user, entry),
+
+            'can_update_progress': (
+                request.user.role == User.Role.MEMBER
+                and entry.assigned_to_id == request.user.pk
             ),
         }
     )
