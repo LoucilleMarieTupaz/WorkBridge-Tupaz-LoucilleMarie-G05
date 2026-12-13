@@ -40,6 +40,19 @@ def can_update_progress(user, entry):
         and entry.assigned_to_id == user.pk
     )
 
+def filter_handover_entries(entries, request):
+    search_query = request.GET.get('q', '').strip()
+
+    if search_query:
+        entries = entries.filter(
+            Q(title__icontains=search_query)
+            | Q(task_description__icontains=search_query)
+            | Q(created_by__username__icontains=search_query)
+            | Q(assigned_to__username__icontains=search_query)
+        )
+
+    return entries, search_query
+
 @login_required
 def handover_list(request):
 
@@ -54,16 +67,23 @@ def handover_list(request):
             | Q(assigned_to=request.user)
         )
 
+    entries, search_query = filter_handover_entries(
+        entries,
+        request
+    )
+
     return render(
         request,
         'handovers/handover_list.html',
         {
             'entries': entries,
+            'search_query': search_query,
             'is_manager_or_admin': can_manage_all(request.user),
             'page_title': 'Handover Records',
             'page_description':
                 'Manage and review project handover information.',
             'is_assigned_list': False,
+            'is_history': False,
             'show_create_button': (
                 request.user.role in (
                     User.Role.MEMBER,
@@ -89,6 +109,11 @@ def assigned_handover_list(request):
     ).select_related(
         'created_by',
         'assigned_to'
+    )
+
+    entries, search_query = filter_handover_entries(
+        entries,
+        request
     )
 
     return render(
@@ -122,6 +147,11 @@ def handover_history(request):
             Q(created_by=request.user)
             | Q(assigned_to=request.user)
         )
+
+    entries, search_query = filter_handover_entries(
+        entries,
+        request
+    )
 
     return render(
         request,
