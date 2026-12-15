@@ -1,8 +1,10 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Q
-from django.http import HttpResponseForbidden
 
 from accounts.models import User
 
@@ -52,6 +54,12 @@ def filter_handover_entries(entries, request):
 
     return entries, search_query
 
+
+def paginate_entries(entries, request, per_page=10):
+    paginator = Paginator(entries, per_page)
+    return paginator.get_page(request.GET.get('page'))
+
+
 @login_required
 def handover_list(request):
 
@@ -70,6 +78,7 @@ def handover_list(request):
         entries,
         request
     )
+    entries = paginate_entries(entries, request)
 
     return render(
         request,
@@ -97,7 +106,7 @@ def handover_list(request):
 def assigned_handover_list(request):
 
     if request.user.role != User.Role.MEMBER:
-        return HttpResponseForbidden(
+        raise PermissionDenied(
             'You are not allowed to access this page.'
         )
 
@@ -114,6 +123,7 @@ def assigned_handover_list(request):
         entries,
         request
     )
+    entries = paginate_entries(entries, request)
 
     return render(
         request,
@@ -152,6 +162,7 @@ def handover_history(request):
         entries,
         request
     )
+    entries = paginate_entries(entries, request)
 
     return render(
         request,
@@ -176,7 +187,7 @@ def handover_create(request):
         User.Role.MEMBER,
         User.Role.PROJECT_MANAGER
     ):
-        return HttpResponseForbidden(
+        raise PermissionDenied(
             'You are not allowed to create handover records.'
         )
 
@@ -189,9 +200,10 @@ def handover_create(request):
 
         if form.is_valid():
 
-            entry = form.save(commit=False)
-            entry.created_by = request.user
-            entry.save()
+            with transaction.atomic():
+                entry = form.save(commit=False)
+                entry.created_by = request.user
+                entry.save()
 
             messages.success(
                 request,
@@ -202,6 +214,11 @@ def handover_create(request):
                 'handovers:detail',
                 pk=entry.pk
             )
+
+        messages.error(
+            request,
+            'Please correct the errors below.'
+        )
 
     else:
 
@@ -230,7 +247,7 @@ def handover_detail(request, pk):
     )
 
     if not can_view_entry(request.user, entry):
-        return HttpResponseForbidden(
+        raise PermissionDenied(
             'You are not allowed to view this handover record.'
         )
 
@@ -257,7 +274,7 @@ def handover_progress_update(request, pk):
 
     # Only the assigned member can update progress.
     if not can_update_progress(request.user, entry):
-        return HttpResponseForbidden(
+        raise PermissionDenied(
             'You are not allowed to update this handover progress.'
         )
 
@@ -270,7 +287,8 @@ def handover_progress_update(request, pk):
 
         if form.is_valid():
 
-            form.save()
+            with transaction.atomic():
+                form.save()
 
             messages.success(
                 request,
@@ -281,6 +299,11 @@ def handover_progress_update(request, pk):
                 'handovers:detail',
                 pk=entry.pk
             )
+
+        messages.error(
+            request,
+            'Please correct the errors below.'
+        )
 
     else:
 
@@ -306,7 +329,7 @@ def handover_update(request, pk):
     )
 
     if not can_edit_entry(request.user, entry):
-        return HttpResponseForbidden(
+        raise PermissionDenied(
             'You are not allowed to update this handover record.'
         )
 
@@ -320,7 +343,8 @@ def handover_update(request, pk):
 
         if form.is_valid():
 
-            form.save()
+            with transaction.atomic():
+                form.save()
 
             messages.success(
                 request,
@@ -331,6 +355,11 @@ def handover_update(request, pk):
                 'handovers:detail',
                 pk=entry.pk
             )
+
+        messages.error(
+            request,
+            'Please correct the errors below.'
+        )
 
     else:
 
@@ -357,13 +386,14 @@ def handover_delete(request, pk):
     )
 
     if not can_edit_entry(request.user, entry):
-        return HttpResponseForbidden(
+        raise PermissionDenied(
             'You are not allowed to delete this handover record.'
         )
 
     if request.method == 'POST':
 
-        entry.delete()
+        with transaction.atomic():
+            entry.delete()
 
         messages.success(
             request,
