@@ -1,4 +1,3 @@
-
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -121,6 +120,7 @@ def assigned_handover_list(request):
         'handovers/handover_list.html',
         {
             'entries': entries,
+            'search_query': search_query,
             'page_title': 'Handover Information',
             'page_description':
                 'Review your active assigned handovers, instructions, and pending responsibilities.',
@@ -158,6 +158,7 @@ def handover_history(request):
         'handovers/handover_list.html',
         {
             'entries': entries,
+            'search_query': search_query,
             'page_title': 'Handover History',
             'page_description':
                 'Review completed handovers and previously transferred responsibilities.',
@@ -239,10 +240,9 @@ def handover_detail(request, pk):
         {
             'entry': entry,
             'can_edit': can_edit_entry(request.user, entry),
-
-            'can_update_progress': (
-                request.user.role == User.Role.MEMBER
-                and entry.assigned_to_id == request.user.pk
+            'can_update_progress': can_update_progress(
+                request.user,
+                entry
             ),
         }
     )
