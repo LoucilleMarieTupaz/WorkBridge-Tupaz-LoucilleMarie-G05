@@ -116,6 +116,36 @@
             font-size: 14px;
         }
 
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: #FFFFFF;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 3px 12px rgba(11, 45, 79, 0.04);
+        }
+
+        .stat-label {
+            display: block;
+            color: #64748B;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            color: #0B2D4F;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
         .management-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -193,6 +223,10 @@
                 font-size: 23px;
             }
 
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
             .management-grid {
                 grid-template-columns: 1fr;
             }
@@ -245,51 +279,58 @@
         <section>
 
             <div class="section-heading">
-                <h2>Project Management</h2>
-                <p>Manage and monitor important project information.</p>
+                <h2>Team Handover Overview</h2>
+                <p>Monitor team handover status and manage project responsibilities.</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-label">Total Handovers</span>
+                    <span class="stat-value">{{ total_handovers }}</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Active Handovers</span>
+                    <span class="stat-value">{{ active_handovers }}</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Unassigned Active</span>
+                    <span class="stat-value">{{ unassigned_handovers }}</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Completed</span>
+                    <span class="stat-value">{{ completed_handovers }}</span>
+                </div>
             </div>
 
             <div class="management-grid">
 
                 <div class="management-card">
-                    <span class="card-number">01 / PROJECT</span>
-                    <h3>Project Information</h3>
+                    <span class="card-number">01 / HANDOVER</span>
+                    <h3>Team Handover Records</h3>
                     <p>
-                        Review and oversee important project details
-                        and team information.
-                    </p>
-                </div>
-
-                <div class="management-card">
-                    <span class="card-number">02 / HANDOVER</span>
-                    <h3>Handover Entries</h3>
-                    <p>
-                        Review handover records and monitor the transfer
-                        of project responsibilities.
+                        Review, search, and manage all team handover
+                        records and monitor ongoing responsibilities.
                     </p>
                     <p style="margin-top: 15px;">
                         <a href="{% url 'handovers:list' %}"
                         style="color: #078F98; font-weight: bold; text-decoration: none;">
-                            View Handovers
+                            Manage Team Handovers &rarr;
                         </a>
                     </p>
                 </div>
 
                 <div class="management-card">
-                    <span class="card-number">03 / ASSIGNMENTS</span>
-                    <h3>Task Assignments</h3>
+                    <span class="card-number">02 / HISTORY</span>
+                    <h3>Completed Handovers</h3>
                     <p>
-                        Monitor assigned responsibilities and review
-                        the progress of project tasks.
+                        Audit completed team handovers and review
+                        previously transferred project responsibilities.
                     </p>
-                </div>
-
-                <div class="management-card">
-                    <span class="card-number">04 / UPDATES</span>
-                    <h3>Project Updates</h3>
-                    <p>
-                        Keep track of project developments, changes,
-                        and important team updates.
+                    <p style="margin-top: 15px;">
+                        <a href="{% url 'handovers:history' %}"
+                        style="color: #078F98; font-weight: bold; text-decoration: none;">
+                            View Completed History &rarr;
+                        </a>
                     </p>
                 </div>
 

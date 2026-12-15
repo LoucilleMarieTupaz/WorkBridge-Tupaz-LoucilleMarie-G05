@@ -564,6 +564,20 @@
 
         {% endfor %}
 
+        {% if entries.has_other_pages %}
+            <div style="display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 24px;">
+                {% if entries.has_previous %}
+                    <a href="?{% if search_query %}q={{ search_query|urlencode }}&{% endif %}page={{ entries.previous_page_number }}" class="clear-button">Previous</a>
+                {% endif %}
+                <span style="color: #64748B; font-size: 14px;">
+                    Page {{ entries.number }} of {{ entries.paginator.num_pages }}
+                </span>
+                {% if entries.has_next %}
+                    <a href="?{% if search_query %}q={{ search_query|urlencode }}&{% endif %}page={{ entries.next_page_number }}" class="clear-button">Next</a>
+                {% endif %}
+            </div>
+        {% endif %}
+
     </main>
 
     <footer class="footer">

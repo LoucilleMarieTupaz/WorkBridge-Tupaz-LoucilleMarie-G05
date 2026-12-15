@@ -1,8 +1,11 @@
 from django.shortcuts import render, redirect
-from django.http import HttpResponseForbidden
+from django.core.exceptions import PermissionDenied
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
+
+from handovers.models import HandoverEntry
 
 from .forms import RegistrationForm, ProfileUpdateForm
 
@@ -15,7 +18,8 @@ def register_view(request):
         form = RegistrationForm(request.POST)
 
         if form.is_valid():
-            user = form.save()
+            with transaction.atomic():
+                user = form.save()
             login(request, user)
 
             messages.success(
@@ -24,6 +28,11 @@ def register_view(request):
             )
 
             return redirect('accounts:dashboard')
+
+        messages.error(
+            request,
+            'Please correct the errors below.'
+        )
 
     else:
         form = RegistrationForm()
@@ -97,7 +106,7 @@ def dashboard_view(request):
     if dashboard_url:
         return redirect(dashboard_url)
 
-    return HttpResponseForbidden(
+    raise PermissionDenied(
         "Your account does not have a valid role."
     )
 
@@ -105,7 +114,7 @@ def dashboard_view(request):
 @login_required
 def admin_dashboard(request):
     if request.user.role != 'ADMIN':
-        return HttpResponseForbidden(
+        raise PermissionDenied(
             "You are not authorized to access this page."
         )
 
@@ -115,17 +124,36 @@ def admin_dashboard(request):
 @login_required
 def manager_dashboard(request):
     if request.user.role != 'PROJECT_MANAGER':
-        return HttpResponseForbidden(
+        raise PermissionDenied(
             "You are not authorized to access this page."
         )
 
-    return render(request, 'accounts/manager_dashboard.html')
+    handovers = HandoverEntry.objects.all()
+
+    return render(
+        request,
+        'accounts/manager_dashboard.html',
+        {
+            'total_handovers': handovers.count(),
+            'active_handovers': handovers.exclude(
+                progress=HandoverEntry.Progress.COMPLETED
+            ).count(),
+            'completed_handovers': handovers.filter(
+                progress=HandoverEntry.Progress.COMPLETED
+            ).count(),
+            'unassigned_handovers': handovers.filter(
+                assigned_to__isnull=True
+            ).exclude(
+                progress=HandoverEntry.Progress.COMPLETED
+            ).count(),
+        }
+    )
 
 
 @login_required
 def member_dashboard(request):
     if request.user.role != 'MEMBER':
-        return HttpResponseForbidden(
+        raise PermissionDenied(
             "You are not authorized to access this page."
         )
 
@@ -141,7 +169,8 @@ def profile_view(request):
         )
 
         if form.is_valid():
-            form.save()
+            with transaction.atomic():
+                form.save()
 
             messages.success(
                 request,
@@ -149,6 +178,11 @@ def profile_view(request):
             )
 
             return redirect('accounts:profile')
+
+        messages.error(
+            request,
+            'Please correct the errors below.'
+        )
 
     else:
         form = ProfileUpdateForm(instance=request.user)
