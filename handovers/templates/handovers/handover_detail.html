@@ -177,6 +177,15 @@
             background: #078F98;
         }
 
+        .update-button {
+            background: #078F98;
+            color: #FFFFFF;
+        }
+
+        .update-button:hover {
+            background: #06777E;
+        }
+
         .delete-button {
             background: #FDECEC;
             color: #B42318;
@@ -250,6 +259,7 @@
 
             <div class="detail-header">
                 <h1>{{ entry.title }}</h1>
+
                 <span class="progress">
                     {{ entry.get_progress_display }}
                 </span>
@@ -326,6 +336,15 @@
                     <a href="{% url 'handovers:delete' entry.pk %}"
                        class="delete-button">
                         Delete Record
+                    </a>
+
+                {% endif %}
+
+                {% if can_update_progress %}
+
+                    <a href="{% url 'handovers:progress_update' entry.pk %}"
+                       class="update-button">
+                        Update Progress
                     </a>
 
                 {% endif %}
