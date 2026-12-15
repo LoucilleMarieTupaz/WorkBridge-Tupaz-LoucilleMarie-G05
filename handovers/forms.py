@@ -63,12 +63,42 @@ class HandoverEntryForm(forms.ModelForm):
                 'The handover title is required.'
             )
 
+        if len(title) < 3:
+            raise forms.ValidationError(
+                'The handover title must be at least 3 characters long.'
+            )
+
         return title
+
+    def clean_task_description(self):
+        description = self.cleaned_data.get('task_description', '').strip()
+
+        if not description:
+            raise forms.ValidationError(
+                'The task description cannot be blank.'
+            )
+
+        return description
+
+    def clean_instructions(self):
+        instructions = self.cleaned_data.get('instructions', '').strip()
+
+        if not instructions:
+            raise forms.ValidationError(
+                'Instructions cannot be blank.'
+            )
+
+        return instructions
+
+    def clean_pending_work(self):
+        return self.cleaned_data.get('pending_work', '').strip()
 
     def clean(self):
         cleaned_data = super().clean()
 
         assigned_to = cleaned_data.get('assigned_to')
+        progress = cleaned_data.get('progress')
+        pending_work = cleaned_data.get('pending_work', '')
 
         if (
             assigned_to
@@ -78,6 +108,16 @@ class HandoverEntryForm(forms.ModelForm):
             self.add_error(
                 'assigned_to',
                 'You cannot assign the handover to yourself.'
+            )
+
+        if (
+            progress
+            and progress != HandoverEntry.Progress.COMPLETED
+            and not pending_work
+        ):
+            self.add_error(
+                'pending_work',
+                'Pending work is required unless the handover is marked as Completed.'
             )
 
         return cleaned_data
@@ -98,3 +138,24 @@ class HandoverProgressForm(forms.ModelForm):
                 'placeholder': 'Describe the remaining work'
             }),
         }
+
+    def clean_pending_work(self):
+        return self.cleaned_data.get('pending_work', '').strip()
+
+    def clean(self):
+        cleaned_data = super().clean()
+
+        progress = cleaned_data.get('progress')
+        pending_work = cleaned_data.get('pending_work', '')
+
+        if (
+            progress
+            and progress != HandoverEntry.Progress.COMPLETED
+            and not pending_work
+        ):
+            self.add_error(
+                'pending_work',
+                'Please describe the remaining pending work before saving.'
+            )
+
+        return cleaned_data

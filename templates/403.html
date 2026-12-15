@@ -1,0 +1,37 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Access Denied - WorkBridge</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+        body { min-height: 100vh; display: flex; flex-direction: column; background: #F5F7FA; color: #0B2D4F; }
+        .navbar { background: #FFFFFF; padding: 18px 40px; border-bottom: 1px solid #E2E8F0; display: flex; justify-content: space-between; align-items: center; }
+        .logo { width: 130px; }
+        .main-content { flex: 1; display: flex; align-items: center; justify-content: center; padding: 30px 20px; }
+        .error-card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 40px; max-width: 520px; width: 100%; text-align: center; box-shadow: 0 4px 16px rgba(11, 45, 79, 0.06); }
+        .error-code { display: inline-block; background: #FDECEC; color: #B42318; font-weight: bold; font-size: 13px; padding: 6px 14px; border-radius: 999px; margin-bottom: 16px; }
+        h1 { font-size: 26px; margin-bottom: 12px; }
+        p { color: #475569; font-size: 15px; line-height: 1.6; margin-bottom: 24px; }
+        .btn { display: inline-block; background: #0B2D4F; color: #FFFFFF; text-decoration: none; padding: 12px 22px; border-radius: 8px; font-weight: bold; font-size: 14px; }
+        .btn:hover { background: #078F98; }
+        .footer { text-align: center; padding: 20px; color: #94A3B8; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <header class="navbar">
+        <img src="{% static 'images/workbridge-logo.png' %}" alt="WorkBridge Logo" class="logo">
+    </header>
+    <main class="main-content">
+        <section class="error-card">
+            <span class="error-code">403 / ACCESS DENIED</span>
+            <h1>You do not have permission</h1>
+            <p>{% if exception %}{{ exception }}{% else %}You are not authorized to access this page or perform this action.{% endif %}</p>
+            <a href="{% url 'accounts:dashboard' %}" class="btn">Back to Dashboard</a>
+        </section>
+    </main>
+    <footer class="footer">WorkBridge &copy; 2026. All rights reserved.</footer>
+</body>
+</html>
