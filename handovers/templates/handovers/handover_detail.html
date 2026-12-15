@@ -285,13 +285,7 @@
 
             <section class="detail-section">
                 <h2>Pending Work</h2>
-                <p>
-                    {% if entry.pending_work %}
-                        {{ entry.pending_work }}
-                    {% else %}
-                        None
-                    {% endif %}
-                </p>
+                <p>{% if entry.pending_work %}{{ entry.pending_work }}{% else %}None{% endif %}</p>
             </section>
 
             <div class="info-grid">
