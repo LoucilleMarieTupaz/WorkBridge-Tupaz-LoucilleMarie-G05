@@ -252,16 +252,7 @@
             <div class="management-grid">
 
                 <div class="management-card">
-                    <span class="card-number">01 / PROJECT</span>
-                    <h3>Project Information</h3>
-                    <p>
-                        Review and oversee important project details
-                        and team information.
-                    </p>
-                </div>
-
-                <div class="management-card">
-                    <span class="card-number">02 / HANDOVER</span>
+                    <span class="card-number">01 / HANDOVER</span>
                     <h3>Handover Entries</h3>
                     <p>
                         Review handover records and monitor the transfer
@@ -270,26 +261,23 @@
                     <p style="margin-top: 15px;">
                         <a href="{% url 'handovers:list' %}"
                         style="color: #078F98; font-weight: bold; text-decoration: none;">
-                            View Handovers
+                            View Handovers &rarr;
                         </a>
                     </p>
                 </div>
 
                 <div class="management-card">
-                    <span class="card-number">03 / ASSIGNMENTS</span>
-                    <h3>Task Assignments</h3>
+                    <span class="card-number">02 / RECORDS</span>
+                    <h3>Handover History</h3>
                     <p>
-                        Monitor assigned responsibilities and review
-                        the progress of project tasks.
+                        Review completed handover records and previously
+                        transferred project responsibilities.
                     </p>
-                </div>
-
-                <div class="management-card">
-                    <span class="card-number">04 / UPDATES</span>
-                    <h3>Project Updates</h3>
-                    <p>
-                        Keep track of project developments, changes,
-                        and important team updates.
+                    <p style="margin-top: 15px;">
+                        <a href="{% url 'handovers:history' %}"
+                        style="color: #078F98; font-weight: bold; text-decoration: none;">
+                            View Handover History &rarr;
+                        </a>
                     </p>
                 </div>
 
