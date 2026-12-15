@@ -514,3 +514,135 @@ class HandoverManagementTests(TestCase):
         )
 
         self.assertEqual(len(response.context['entries']), 0)
+
+    def test_short_title_is_rejected(self):
+
+        self.login_user(self.member1)
+
+        response = self.client.post(
+            reverse('handovers:create'),
+            {
+                'title': 'Hi',
+                'task_description': 'Continue website development.',
+                'progress': 'NOT_STARTED',
+                'instructions': 'Follow the project documentation.',
+                'pending_work': 'Finish pages.',
+                'assigned_to': self.member2.pk,
+            }
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(HandoverEntry.objects.count(), 0)
+
+    def test_blank_description_and_instructions_are_rejected(self):
+
+        self.login_user(self.member1)
+
+        response = self.client.post(
+            reverse('handovers:create'),
+            {
+                'title': 'Valid Handover Title',
+                'task_description': '   ',
+                'progress': 'IN_PROGRESS',
+                'instructions': '   ',
+                'pending_work': 'Remaining tasks.',
+                'assigned_to': self.member2.pk,
+            }
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(HandoverEntry.objects.count(), 0)
+
+    def test_pending_work_required_unless_completed(self):
+
+        self.login_user(self.member1)
+
+        response = self.client.post(
+            reverse('handovers:create'),
+            {
+                'title': 'Valid Handover Title',
+                'task_description': 'Continue website development.',
+                'progress': 'IN_PROGRESS',
+                'instructions': 'Follow the project documentation.',
+                'pending_work': '   ',
+                'assigned_to': self.member2.pk,
+            }
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(HandoverEntry.objects.count(), 0)
+
+    def test_progress_update_requires_pending_work_when_not_completed(self):
+
+        entry = self.create_entry(
+            self.member1,
+            self.member2
+        )
+
+        self.login_user(self.member2)
+
+        response = self.client.post(
+            reverse(
+                'handovers:progress_update',
+                kwargs={'pk': entry.pk}
+            ),
+            {
+                'progress': 'IN_PROGRESS',
+                'pending_work': '   ',
+            }
+        )
+
+        self.assertEqual(response.status_code, 200)
+        entry.refresh_from_db()
+        self.assertEqual(entry.progress, HandoverEntry.Progress.NOT_STARTED)
+
+    def test_unknown_handover_id_returns_404(self):
+
+        self.login_user(self.member1)
+
+        response = self.client.get(
+            reverse(
+                'handovers:detail',
+                kwargs={'pk': 99999}
+            )
+        )
+
+        self.assertEqual(response.status_code, 404)
+        self.assertTemplateUsed(response, '404.html')
+
+    def test_forbidden_access_renders_custom_403_template(self):
+
+        entry = self.create_entry(
+            self.member1,
+            self.member2
+        )
+
+        self.login_user(self.member3)
+
+        response = self.client.get(
+            reverse(
+                'handovers:detail',
+                kwargs={'pk': entry.pk}
+            )
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertTemplateUsed(response, '403.html')
+
+    def test_handover_list_is_paginated(self):
+
+        for i in range(12):
+            self.create_entry(
+                self.member1,
+                self.member2,
+                title=f'Handover Item {i}'
+            )
+
+        self.login_user(self.manager)
+
+        response_page_1 = self.client.get(reverse('handovers:list'))
+        response_page_2 = self.client.get(reverse('handovers:list'), {'page': 2})
+
+        self.assertEqual(response_page_1.status_code, 200)
+        self.assertEqual(len(response_page_1.context['entries']), 10)
+        self.assertEqual(len(response_page_2.context['entries']), 2)
