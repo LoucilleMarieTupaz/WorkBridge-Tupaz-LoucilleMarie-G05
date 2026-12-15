@@ -4,6 +4,8 @@ from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 
+from handovers.models import HandoverEntry
+
 from .forms import RegistrationForm, ProfileUpdateForm
 
 
@@ -119,7 +121,26 @@ def manager_dashboard(request):
             "You are not authorized to access this page."
         )
 
-    return render(request, 'accounts/manager_dashboard.html')
+    handovers = HandoverEntry.objects.all()
+
+    return render(
+        request,
+        'accounts/manager_dashboard.html',
+        {
+            'total_handovers': handovers.count(),
+            'active_handovers': handovers.exclude(
+                progress=HandoverEntry.Progress.COMPLETED
+            ).count(),
+            'completed_handovers': handovers.filter(
+                progress=HandoverEntry.Progress.COMPLETED
+            ).count(),
+            'unassigned_handovers': handovers.filter(
+                assigned_to__isnull=True
+            ).exclude(
+                progress=HandoverEntry.Progress.COMPLETED
+            ).count(),
+        }
+    )
 
 
 @login_required
