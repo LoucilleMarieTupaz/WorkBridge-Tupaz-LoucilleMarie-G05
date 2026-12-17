@@ -1,0 +1,246 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WorkBridge - Edit User Account</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #F4F7FA;
+            color: #334155;
+        }
+
+        .navbar {
+            background: #FFFFFF;
+            padding: 15px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(11, 45, 79, 0.07);
+        }
+
+        .logo {
+            width: 80px;
+            height: auto;
+        }
+
+        .nav-link {
+            color: #0B2D4F;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .nav-link:hover {
+            color: #078F98;
+        }
+
+        .main-content {
+            max-width: 620px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .form-card {
+            background: #FFFFFF;
+            padding: 32px;
+            border-radius: 10px;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 4px 16px rgba(11, 45, 79, 0.05);
+        }
+
+        h1 {
+            color: #0B2D4F;
+            font-size: 24px;
+            margin-bottom: 6px;
+        }
+
+        .subtitle {
+            color: #64748B;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .message.error {
+            background: #FDECEC;
+            color: #B42318;
+            border: 1px solid #F5C2C0;
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 18px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #0B2D4F;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="email"],
+        .form-group select {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #CBD5E1;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .checkbox-group label {
+            color: #0B2D4F;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .errorlist {
+            list-style: none;
+            color: #B42318;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .save-button {
+            background: #0B2D4F;
+            color: #FFFFFF;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .save-button:hover {
+            background: #078F98;
+        }
+
+        .cancel-button {
+            background: #E2E8F0;
+            color: #0B2D4F;
+            text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .cancel-button:hover {
+            background: #CBD5E1;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: #94A3B8;
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="navbar">
+        <img
+            src="{% static 'images/workbridge-logo.png' %}"
+            alt="WorkBridge Logo"
+            class="logo"
+        >
+        <a href="{% url 'accounts:user_list' %}" class="nav-link">
+            User Accounts
+        </a>
+    </header>
+
+    <main class="main-content">
+        <section class="form-card">
+            <h1>Edit User Account</h1>
+            <p class="subtitle">
+                Update role and account access for <strong>{{ target_user.username }}</strong>.
+            </p>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="message {{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST" novalidate>
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    {{ form.non_field_errors }}
+                {% endif %}
+
+                <div class="form-group">
+                    <label for="{{ form.first_name.id_for_label }}">First Name</label>
+                    {{ form.first_name }}
+                    {{ form.first_name.errors }}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.last_name.id_for_label }}">Last Name</label>
+                    {{ form.last_name }}
+                    {{ form.last_name.errors }}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.email.id_for_label }}">Email</label>
+                    {{ form.email }}
+                    {{ form.email.errors }}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.role.id_for_label }}">Role</label>
+                    {{ form.role }}
+                    {{ form.role.errors }}
+                </div>
+
+                <div class="checkbox-group">
+                    {{ form.is_active }}
+                    <label for="{{ form.is_active.id_for_label }}">Account Active</label>
+                </div>
+                {{ form.is_active.errors }}
+
+                <div class="button-row">
+                    <button type="submit" class="save-button">Save Changes</button>
+                    <a href="{% url 'accounts:user_list' %}" class="cancel-button">Cancel</a>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <footer class="footer">
+        WorkBridge &copy; 2026. All rights reserved.
+    </footer>
+</body>
+</html>
