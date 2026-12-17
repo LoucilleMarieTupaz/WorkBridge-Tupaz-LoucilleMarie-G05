@@ -1,13 +1,16 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
+from django.db.models import Q
 
 from handovers.models import HandoverEntry
 
-from .forms import RegistrationForm, ProfileUpdateForm
+from .models import User
+from .forms import RegistrationForm, ProfileUpdateForm, AdminUserUpdateForm
 
 
 def register_view(request):
@@ -198,3 +201,81 @@ def home_view(request):
         return redirect('accounts:dashboard')
 
     return redirect('accounts:login')
+
+
+@login_required
+def user_list_view(request):
+    if request.user.role != User.Role.ADMIN:
+        raise PermissionDenied(
+            "You are not authorized to manage user accounts."
+        )
+
+    users = User.objects.all().order_by('username')
+    search_query = request.GET.get('q', '').strip()
+
+    if search_query:
+        users = users.filter(
+            Q(username__icontains=search_query)
+            | Q(first_name__icontains=search_query)
+            | Q(last_name__icontains=search_query)
+            | Q(email__icontains=search_query)
+            | Q(role__icontains=search_query)
+        )
+
+    paginator = Paginator(users, 10)
+    page_obj = paginator.get_page(request.GET.get('page'))
+
+    return render(
+        request,
+        'accounts/user_list.html',
+        {
+            'users': page_obj,
+            'search_query': search_query,
+        }
+    )
+
+
+@login_required
+def user_edit_view(request, pk):
+    if request.user.role != User.Role.ADMIN:
+        raise PermissionDenied(
+            "You are not authorized to manage user accounts."
+        )
+
+    target_user = get_object_or_404(User, pk=pk)
+
+    if request.method == 'POST':
+        form = AdminUserUpdateForm(
+            request.POST,
+            instance=target_user,
+            requesting_user=request.user,
+        )
+
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+
+            messages.success(
+                request,
+                f'Account "{target_user.username}" has been updated successfully!'
+            )
+            return redirect('accounts:user_list')
+
+        messages.error(
+            request,
+            'Please correct the errors below.'
+        )
+    else:
+        form = AdminUserUpdateForm(
+            instance=target_user,
+            requesting_user=request.user,
+        )
+
+    return render(
+        request,
+        'accounts/user_edit.html',
+        {
+            'form': form,
+            'target_user': target_user,
+        }
+    )

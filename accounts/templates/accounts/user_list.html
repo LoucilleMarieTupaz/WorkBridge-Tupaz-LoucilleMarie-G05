@@ -1,0 +1,350 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WorkBridge - User Account Management</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #F4F7FA;
+            color: #334155;
+        }
+
+        .navbar {
+            background: #FFFFFF;
+            padding: 15px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(11, 45, 79, 0.07);
+        }
+
+        .logo {
+            width: 80px;
+            height: auto;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-links a {
+            color: #0B2D4F;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .nav-links a:hover {
+            color: #078F98;
+        }
+
+        .main-content {
+            max-width: 1150px;
+            margin: 40px auto;
+            padding: 0 25px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .page-header h1 {
+            color: #0B2D4F;
+            font-size: 28px;
+            margin-bottom: 6px;
+        }
+
+        .page-header p {
+            color: #64748B;
+            font-size: 14px;
+        }
+
+        .back-button {
+            background: #E2E8F0;
+            color: #0B2D4F;
+            text-decoration: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .back-button:hover {
+            background: #CBD5E1;
+        }
+
+        .message {
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .message.success {
+            background: #E6F7F7;
+            color: #078F98;
+            border: 1px solid #078F98;
+        }
+
+        .message.error {
+            background: #FDECEC;
+            color: #B42318;
+            border: 1px solid #F5C2C0;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .search-form input {
+            flex: 1;
+            padding: 11px 14px;
+            border: 1px solid #CBD5E1;
+            border-radius: 6px;
+            font-size: 14px;
+            background: #FFFFFF;
+        }
+
+        .search-button {
+            background: #0B2D4F;
+            color: #FFFFFF;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .search-button:hover {
+            background: #078F98;
+        }
+
+        .clear-button {
+            background: #E2E8F0;
+            color: #0B2D4F;
+            text-decoration: none;
+            padding: 11px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .table-card {
+            background: #FFFFFF;
+            border-radius: 10px;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 3px 12px rgba(11, 45, 79, 0.04);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px 18px;
+            text-align: left;
+            border-bottom: 1px solid #E2E8F0;
+            font-size: 14px;
+        }
+
+        th {
+            background: #F8FAFC;
+            color: #0B2D4F;
+            font-weight: bold;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .badge-role {
+            background: #E6F6F7;
+            color: #078F98;
+        }
+
+        .badge-active {
+            background: #E8F8EE;
+            color: #15803D;
+        }
+
+        .badge-inactive {
+            background: #FDECEC;
+            color: #B42318;
+        }
+
+        .edit-link {
+            color: #078F98;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .edit-link:hover {
+            text-decoration: underline;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: #94A3B8;
+            font-size: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                padding: 15px 20px;
+            }
+
+            .search-form {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="navbar">
+        <img
+            src="{% static 'images/workbridge-logo.png' %}"
+            alt="WorkBridge Logo"
+            class="logo"
+        >
+
+        <div class="nav-links">
+            <a href="{% url 'accounts:admin_dashboard' %}">Dashboard</a>
+            <a href="{% url 'accounts:profile' %}">My Profile</a>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="page-header">
+            <div>
+                <h1>User Account Management</h1>
+                <p>Review user accounts, update roles, and manage active system access.</p>
+            </div>
+
+            <a href="{% url 'accounts:admin_dashboard' %}" class="back-button">
+                Back to Dashboard
+            </a>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="GET" class="search-form">
+            <input
+                type="search"
+                name="q"
+                value="{{ search_query|default:'' }}"
+                placeholder="Search by username, name, email, or role..."
+            >
+            <button type="submit" class="search-button">Search</button>
+            {% if search_query %}
+                <a href="{% url 'accounts:user_list' %}" class="clear-button">Clear</a>
+            {% endif %}
+        </form>
+
+        <div class="table-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for account in users %}
+                        <tr>
+                            <td><strong>{{ account.username }}</strong></td>
+                            <td>{{ account.get_full_name|default:"—" }}</td>
+                            <td>{{ account.email|default:"—" }}</td>
+                            <td>
+                                <span class="badge badge-role">
+                                    {{ account.get_role_display }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if account.is_active %}
+                                    <span class="badge badge-active">Active</span>
+                                {% else %}
+                                    <span class="badge badge-inactive">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'accounts:user_edit' account.pk %}" class="edit-link">
+                                    Edit Account
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: #64748B; padding: 30px;">
+                                No matching user accounts found.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if users.has_other_pages %}
+            <div style="display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 24px;">
+                {% if users.has_previous %}
+                    <a href="?{% if search_query %}q={{ search_query|urlencode }}&{% endif %}page={{ users.previous_page_number }}" class="clear-button">Previous</a>
+                {% endif %}
+                <span style="color: #64748B; font-size: 14px;">
+                    Page {{ users.number }} of {{ users.paginator.num_pages }}
+                </span>
+                {% if users.has_next %}
+                    <a href="?{% if search_query %}q={{ search_query|urlencode }}&{% endif %}page={{ users.next_page_number }}" class="clear-button">Next</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </main>
+
+    <footer class="footer">
+        WorkBridge &copy; 2026. All rights reserved.
+    </footer>
+</body>
+</html>

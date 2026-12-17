@@ -216,3 +216,69 @@ class AccountFeatureTests(TestCase):
         self.member.refresh_from_db()
 
         self.assertNotEqual(self.member.email, self.manager.email)
+
+    def test_admin_can_view_user_list(self):
+        self.client.force_login(self.admin)
+
+        response = self.client.get(reverse('accounts:user_list'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.member.username)
+
+    def test_non_admin_cannot_access_user_management(self):
+        self.client.force_login(self.member)
+
+        list_response = self.client.get(reverse('accounts:user_list'))
+        edit_response = self.client.get(
+            reverse('accounts:user_edit', kwargs={'pk': self.member.pk})
+        )
+
+        self.assertEqual(list_response.status_code, 403)
+        self.assertEqual(edit_response.status_code, 403)
+
+    def test_admin_can_update_user_role_and_status(self):
+        self.client.force_login(self.admin)
+
+        response = self.client.post(
+            reverse('accounts:user_edit', kwargs={'pk': self.member.pk}),
+            {
+                'first_name': 'Updated',
+                'last_name': 'Member',
+                'email': self.member.email,
+                'role': User.Role.PROJECT_MANAGER,
+                'is_active': False,
+            }
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.member.refresh_from_db()
+        self.assertEqual(self.member.role, User.Role.PROJECT_MANAGER)
+        self.assertFalse(self.member.is_active)
+
+    def test_admin_cannot_deactivate_own_account(self):
+        self.client.force_login(self.admin)
+
+        response = self.client.post(
+            reverse('accounts:user_edit', kwargs={'pk': self.admin.pk}),
+            {
+                'first_name': 'Admin',
+                'last_name': 'User',
+                'email': self.admin.email,
+                'role': User.Role.MEMBER,
+                'is_active': False,
+            }
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.admin.refresh_from_db()
+        self.assertEqual(self.admin.role, User.Role.ADMIN)
+        self.assertTrue(self.admin.is_active)
+
+    def test_unknown_user_edit_returns_404(self):
+        self.client.force_login(self.admin)
+
+        response = self.client.get(
+            reverse('accounts:user_edit', kwargs={'pk': 99999})
+        )
+
+        self.assertEqual(response.status_code, 404)
